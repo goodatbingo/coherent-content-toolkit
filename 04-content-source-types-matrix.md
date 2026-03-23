@@ -300,6 +300,24 @@ For each major content category in your organization, classify and assign govern
 
 ---
 
+## Cross-Type Continuity
+
+Users rarely stay within a single content type. A typical journey might cross from a conversational chatbot response → a reference help article → an operational confirmation email—all in one session. Campbell's framework predicts that **continuity breaks at these boundaries** unless there's deliberate cross-type cohesion.
+
+### Bridging the Transitions
+
+When users move between content types in a single journey, these elements should remain consistent:
+
+| Bridge Element | Why It Matters | Example |
+|---------------|---------------|---------|
+| **Terminology** | Same concepts called by different names across types fractures continuity | "Workspace" in-app shouldn't become "environment" in help docs and "account" in emails |
+| **Coherence Markers** | Your non-negotiables (from Resource 01) are the through-line | If your marker is "transparent about limitations," that holds whether the user is talking to a chatbot or reading legal terms |
+| **Tone trajectory** | Tone can shift between types, but the shift should feel like a single voice adjusting to context—not three different voices | A chatbot and a help article can differ in formality, but both should feel like they come from the same organization |
+
+**Audit question:** Trace a real user journey that crosses content types. Does each transition feel like turning a page in the same book, or like switching to a different book entirely?
+
+---
+
 ## Governance Summary
 
 | Type | Central Controls | Local Freedom | Review Burden |

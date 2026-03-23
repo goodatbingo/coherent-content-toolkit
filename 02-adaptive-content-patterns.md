@@ -6,6 +6,15 @@ Patterns enable appropriate variation. Unlike templates that enforce uniformity,
 
 **How to use:** Select the pattern closest to your content need, then adapt based on context.
 
+### Cohesion Check (Apply to Every Pattern)
+
+Before publishing any pattern variant, verify that your cohesive cues **reinforce** rather than **conflict** with each other. Campbell's framework warns that when visual, verbal, and structural cues send mixed signals—e.g., a casual tone paired with a formal layout, or a "minor issue" heading above alarming content—the conflict actively confuses readers rather than merely reducing clarity.
+
+Ask:
+- Are tone, terminology, and visual treatment all telling the same story about severity/importance?
+- If a user encounters this variant right after another channel's version, will they feel continuity or whiplash?
+- Do the structural cues (headings, spacing, emphasis) match the verbal message?
+
 ---
 
 ## Pattern 1: Feature Introduction

@@ -258,6 +258,32 @@ Create a composite score by weighting your priorities:
 
 ---
 
+## Cohesion Audit Companion
+
+The metrics canvas measures **outcomes**—recognition, task completion, satisfaction, confidence. But outcomes are lagging indicators. By the time your metrics show a problem, users have already experienced it. A periodic **cohesion audit** catches problems at the source—in the formal patterns themselves—before they show up in outcome metrics.
+
+### What to Audit
+
+| Cohesion Dimension | What to Check | Frequency |
+|-------------------|---------------|-----------|
+| **Terminology alignment** | Are the same concepts called the same things across channels? | Quarterly |
+| **Structural parallelism** | Do similar content types follow similar structures? | Quarterly |
+| **Visual consistency** | Are design system patterns applied consistently? | Monthly (spot-check) |
+| **Tone trajectory** | Does tone shift appropriately across contexts, or randomly? | Quarterly |
+| **Reinforcement vs. conflict** | Are visual, verbal, and structural cues sending the same signals? | Per major launch |
+
+### How to Audit
+
+1. Select 3-5 user journeys that cross multiple touchpoints
+2. Walk through each journey as a user would
+3. At each transition, note: Does this feel like the same organization? Where does continuity break?
+4. Map breaks back to specific cohesive devices (terminology, structure, tone, visual treatment)
+5. Prioritize fixes by user impact
+
+This is the "leading indicator" complement to the outcome metrics above.
+
+---
+
 ## Review Cadence
 
 | Review Type | Frequency | Focus | Participants |

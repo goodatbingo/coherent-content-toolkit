@@ -297,6 +297,18 @@ When facing a new variation decision, search the log for similar situations. Lea
 ### For Governance
 Use log patterns to update Decision Framework Cards and Adaptive Content Patterns. Codify recurring variation types.
 
+### For Pattern Review (Quarterly)
+
+Individual variations can each be well-justified on their own while collectively pulling the system in conflicting directions. Campbell's local vs. global distinction applies here: each log entry is a local cohesion decision, but the accumulated entries shape global cohesion.
+
+**Quarterly, review the last N entries as a group and ask:**
+- Are the accumulated variations reinforcing a consistent direction, or pulling in multiple directions?
+- Do similar content types show similar variation patterns, or has each one drifted independently?
+- Have any "temporary" variations become permanent without deliberate decision?
+- If a new team member read all recent entries, would they see a coherent philosophy of variation—or a collection of ad hoc exceptions?
+
+Individual justifications don't guarantee collective coherence. This review catches the drift that individual entries can't.
+
 ---
 
 *Part of the Distributed Coherence Toolkit by Scott Pierce / Good at Bingo*

@@ -46,6 +46,10 @@ Ask: "If I showed the 'wrong' version to this user, would it be confusing, irrel
 - Slightly less optimized → Consider maintenance cost vs. value
 - No meaningful difference → Standardize
 
+### Reader Lens
+
+Consider what the reader brings to this content. A power user with deep product knowledge can construct coherence from sparse cues—they'll fill in gaps you leave. A first-time visitor needs more explicit cohesive patterns to build the same understanding. The "right" answer on this card often depends on your audience's ability to construct meaning from context, not just on the content itself.
+
 ---
 
 ## Card 2: Comprehensive vs. Minimal

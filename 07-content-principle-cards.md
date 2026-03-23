@@ -330,6 +330,12 @@ New team members read all cards, then discuss 2-3 real decisions using each.
 ### Customization
 Add your organization's specific principles using the template card.
 
+### Why Consistency Compounds
+
+These cards work in the moment—but their real power is cumulative. When you apply the same principles consistently across hundreds of content decisions, you create **similarity** (in the Gestalt sense) that users learn to recognize and trust without consciously noticing it.
+
+Think of it like a musician who always plays in the same key signature. Any individual note isn't remarkable. But over time, listeners develop an ear for it—they know your sound. That's what consistent principle application does: it creates the felt flow (continuity) that leads to the reader's sense of "this all holds together" (coherence). The cards are cohesion tools; the consistency is what makes them produce coherence.
+
 ---
 
 *Part of the Distributed Coherence Toolkit by Scott Pierce / Good at Bingo*

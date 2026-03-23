@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distributed Coherence Toolkit</title>
+    <style>
+        :root {
+            /* Avanade Light Theme */
+            --bg-color: #ffffff;
+            --sidebar-bg: #f4f4f4;
+            /* Light grey for sidebar */
+            --text-main: #333333;
+            /* Dark charcoal */
+            --text-muted: #666666;
+            --accent: #FF5800;
+            /* Avanade Orange */
+            --accent-gradient: linear-gradient(135deg, #FF5800 0%, #d94a00 100%);
+            --accent-dim: rgba(255, 88, 0, 0.1);
+            --card-bg: #ffffff;
+            --card-border: #e0e0e0;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-pill: 50px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Frutiger', 'Frutiger Linotype', 'Dejavu Sans', 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* Sidebar Navigation */
+        #sidebar {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+            z-index: 10;
+        }
+
+        #chapters-list {
+            list-style: none;
+            margin-top: 3rem;
+        }
+
+        .chapter-item {
+            padding: 12px 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            border-radius: var(--radius-pill);
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            font-weight: 500;
+        }
+
+        .chapter-item:hover {
+            background-color: #ececec;
+            color: var(--text-main);
+        }
+
+        .chapter-item.active {
+            background: var(--accent-gradient);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255, 88, 0, 0.25);
+            font-weight: 600;
+        }
+
+        /* Main Content Area */
+        #main {
+            flex: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: radial-gradient(circle at top right, #f9f9f9 0%, #ffffff 60%);
+        }
+
+        /* Slide Container */
+        .slide {
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            opacity: 0;
+            transform: translateX(40px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: all;
+        }
+
+        .slide.prev {
+            transform: translateX(-40px) scale(0.95);
+            opacity: 0;
+        }
+
+        /* Slide Content Typography */
+        h1 {
+            font-size: 4.5rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            font-weight: 300;
+            letter-spacing: -2px;
+            color: #000;
+        }
+
+        h2 {
+            font-size: 3rem;
+            margin-bottom: 2.5rem;
+            color: var(--text-main);
+            position: relative;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--accent-gradient);
+            border-radius: 2px;
+        }
+
+        p {
+            font-size: 1.6rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            max-width: 900px;
+            font-weight: 400;
+        }
+
+        .highlight {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .huge-number {
+            font-size: 8rem;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: block;
+            margin-bottom: 1rem;
+            letter-spacing: -2px;
+        }
+
+        /* Diagrams and Visuals */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            margin-top: 3rem;
+        }
+
+        /* Specific layout for Appendix cards to fit more */
+        .grid-compact {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--card-border);
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-color: rgba(255, 88, 0, 0.3);
+        }
+
+        .card h3 {
+            color: var(--text-main);
+            margin-bottom: 0.8rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .card small {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .tradeoff-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 4rem;
+            position: relative;
+            padding: 0 40px;
+        }
+
+        .tradeoff-line {
+            position: absolute;
+            left: 40px;
+            right: 40px;
+            top: 50%;
+            height: 4px;
+            background: #e0e0e0;
+            z-index: -1;
+            border-radius: 4px;
+        }
+
+        .tradeoff-point {
+            background: var(--bg-color);
+            padding: 1.2rem 2.5rem;
+            border: 2px solid #ccc;
+            border-radius: var(--radius-pill);
+            text-align: center;
+            min-width: 180px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .tradeoff-point.center {
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            transform: scale(1.15);
+            font-weight: bold;
+            background: #fff5f0;
+            /* Slight tint */
+        }
+
+        .tradeoff-point h3 {
+            margin-bottom: 0.2rem;
+            font-size: 1.1rem;
+        }
+
+        .tradeoff-point small {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .flow-row {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .flow-box {
+            padding: 1.5rem 2.5rem;
+            background: var(--card-bg);
+            border-left: 4px solid var(--accent);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            font-weight: 500;
+            border: 1px solid #eee;
+            border-left: 4px solid var(--accent);
+        }
+
+        /* Example Section Styles */
+        .example-container {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+            width: 100%;
+        }
+
+        .example-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .example-header {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-main);
+            text-align: center;
+            padding: 0.5rem;
+            background: #f0f0f0;
+            border-radius: var(--radius-pill);
+        }
+
+        .example-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .bad-example {
+            border-left: 4px solid #ff4444;
+        }
+
+        .good-example {
+            border-left: 4px solid #00cc66;
+        }
+
+        /* Controls / UI */
+        #slide-counter {
+            position: absolute;
+            top: 40px;
+            right: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #999;
+            letter-spacing: 1px;
+        }
+
+        .key-hint {
+            position: absolute;
+            bottom: 40px;
+            right: 50px;
+            font-size: 0.9rem;
+            color: #999;
+            background: #f0f0f0;
+            padding: 8px 16px;
+            border-radius: var(--radius-pill);
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside id="sidebar">
+        <div style="font-weight: bold; color: #333; margin-bottom: 2rem; font-size: 1.1rem;">DISTRIBUTED<br>COHERENCE
+        </div>
+        <ul id="chapters-list">
+            <!-- Populated by JS -->
+        </ul>
+    </aside>
+
+    <main id="main">
+        <div id="slide-counter">1/14</div>
+
+        <!-- Slide 1: Concept -->
+        <div class="slide active" data-chapter="The Concept">
+            <h2>Distributed Coherence</h2>
+            <p>Consistency emerging from <span class="highlight">shared principles</span>, not rigid enforcement.</p>
+            <div style="margin-top: 3rem; padding: 2rem; border-left: 4px solid var(--accent); background: #fff5f0;">
+                <p style="font-size: 1.4rem; color: #cc4600; font-weight: 500;">"Unified voice without the bottleneck."
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 2: The Problem -->
+        <div class="slide" data-chapter="The Concept">
+            <h2>The Reality</h2>
+            <p>Enterprise content lives <span class="highlight">everywhere</span>.</p>
+            <div class="grid-layout">
+                <div class="card">
+                    <h3>Product</h3>
+                    <p style="font-size:1rem; margin:0;">In-app, Docs</p>
+                </div>
+                <div class="card">
+                    <h3>Marketing</h3>
+                    <p style="font-size:1rem; margin:0;">Web, Email</p>
+                </div>
+                <div class="card">
+                    <h3>Support</h3>
+                    <p style="font-size:1rem; margin:0;">Help Center</p>
+                </div>
+                <div class="card">
+                    <h3>Legal</h3>
+                    <p style="font-size:1rem; margin:0;">Terms, Privacy</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Tradeoff -->
+        <div class="slide" data-chapter="The Concept">
+            <h2>The Tradeoff</h2>
+            <div class="tradeoff-container">
+                <div class="tradeoff-line"></div>
+                <div class="tradeoff-point">
+                    <h3>Control</h3>
+                    <small>Single Source of Truth</small>
+                </div>
+                <div class="tradeoff-point center">
+                    <h3>Coherence</h3>
+                    <small>The Middle Way</small>
+                </div>
+                <div class="tradeoff-point">
+                    <h3>Speed</h3>
+                    <small>Decentralization</small>
+                </div>
+            </div>
+            <p style="margin-top: 4rem; text-align: center;">Coherent enough to feel like one voice.<br>Flexible enough
+                to actually ship.</p>
+        </div>
+
+        <!-- Slide 4: Real World Example Intro -->
+        <div class="slide" data-chapter="Real World Example">
+            <h2>Tangible Example</h2>
+            <p>Scenario: <span class="highlight">New Feature Launch</span></p>
+            <p style="font-size: 1.3rem; margin-top: 1rem;">Users encounter this news in 3 different contexts.</p>
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <div class="card" style="flex:1; text-align:center;">Marketing Website</div>
+                <div class="card" style="flex:1; text-align:center;">In-App Notification</div>
+                <div class="card" style="flex:1; text-align:center;">Technical Doc</div>
+            </div>
+        </div>
+
+        <!-- Slide 5: The Example Details -->
+        <div class="slide" data-chapter="Real World Example">
+            <h2>Inconsistent vs. Coherent</h2>
+            <div class="example-container">
+                <div class="example-column">
+                    <div class="example-header">Inconsistent (Current State)</div>
+                    <div class="example-card bad-example">
+                        <strong>Marketing</strong>: "Revolutionize your workflow!" (Hype)
+                    </div>
+                    <div class="example-card bad-example">
+                        <strong>In-App</strong>: "Update v2.4.1 installed." (Robot)
+                    </div>
+                    <div class="example-card bad-example">
+                        <strong>Docs</strong>: "The system now supports async processing." (Dry)
+                    </div>
+                </div>
+                <div style="width: 2px; background: #ddd;"></div>
+                <div class="example-column">
+                    <div class="example-header" style="background:var(--accent-dim); color:var(--accent);">Coherent
+                        (Goal)</div>
+                    <div class="example-card good-example">
+                        <strong>Marketing</strong>: "Get more done with Background Processing."
+                    </div>
+                    <div class="example-card good-example">
+                        <strong>In-App</strong>: "New: Tasks now run in the background."
+                    </div>
+                    <div class="example-card good-example">
+                        <strong>Docs</strong>: "How to configure Background Processing."
+                    </div>
+                </div>
+            </div>
+            <p style="font-size: 1rem; margin-top: 1.5rem; text-align: center;">Same terminology. Context-appropriate
+                tone. Unified message.</p>
+        </div>
+
+        <!-- Slide 6: Toolkit -->
+        <div class="slide" data-chapter="The Toolkit">
+            <h2>7 Practical Resources</h2>
+            <div class="grid-compact" style="margin-top: 2rem;">
+                <div class="card" style="border-left: 3px solid var(--accent);">
+                    <h3>01 Coherence Markers</h3><small>Define non-negotiables</small>
+                </div>
+                <div class="card">
+                    <h3>02 Adaptive Patterns</h3><small>Enable variation</small>
+                </div>
+                <div class="card">
+                    <h3>03 Decision Frameworks</h3><small>Distributed decisions</small>
+                </div>
+                <div class="card">
+                    <h3>04 Source Types</h3><small>Governance model</small>
+                </div>
+                <div class="card">
+                    <h3>05 Metrics Canvas</h3><small>Measure purpose</small>
+                </div>
+                <div class="card">
+                    <h3>06 Rationale Log</h3><small>Document variation</small>
+                </div>
+                <div class="card">
+                    <h3>07 Principle Cards</h3><small>Quick reference</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Getting Started Quick -->
+        <div class="slide" data-chapter="Getting Started">
+            <h2>The Quick Path</h2>
+            <span class="huge-number">1-2 Hours</span>
+            <div style="margin-top: 2rem;">
+                <div class="card" style="margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem;">
+                    <span style="font-size: 2rem; color: var(--accent); font-weight: bold;">1</span>
+                    <div>
+                        <h3>Coherence Markers</h3><small>Establish your non-negotiable foundations</small>
+                    </div>
+                </div>
+                <div class="card" style="display: flex; align-items: center; gap: 1rem;">
+                    <span style="font-size: 2rem; color: var(--accent); font-weight: bold;">2</span>
+                    <div>
+                        <h3>Principle Cards</h3><small>Deploy for daily decision making</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: The System -->
+        <div class="slide" data-chapter="The System">
+            <h2>How It Connects</h2>
+            <div class="flow-diagram">
+                <div class="flow-box" style="border-width: 2px;">01. COHERENCE MARKERS (Foundation)</div>
+                <div style="height: 30px; width: 2px; background: #666;"></div>
+                <div class="flow-row">
+                    <div class="flow-box">02. PATTERNS</div>
+                    <div class="flow-box">04. SOURCE TYPES</div>
+                </div>
+                <div style="height: 30px; width: 2px; background: #666;"></div>
+                <div class="flow-box">03. DECISION FRAMEWORKS</div>
+                <div style="height: 30px; width: 2px; background: #666;"></div>
+                <div class="flow-row">
+                    <div class="flow-box" style="font-size: 0.8rem;">05. METRICS</div>
+                    <div class="flow-box" style="font-size: 0.8rem;">06. RATIONALE</div>
+                    <div class="flow-box" style="font-size: 0.8rem;">07. PRINCIPLES</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: 01 Coherence Markers -->
+        <div class="slide" data-chapter="System Details">
+            <h2>01 Coherence Markers</h2>
+            <div
+                style="background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 2rem; max-width: 800px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                <div
+                    style="display:flex; justify-content:space-between; margin-bottom:1rem; border-bottom:2px solid #eee; padding-bottom:1rem;">
+                    <strong style="color:var(--accent);">Oltiva Brand Worksheet</strong>
+                    <span style="color:#999;">CONFIDENTIAL</span>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div>
+                        <h4 style="margin-bottom:0.5rem; color:#555;">Marker: Complexity Handling</h4>
+                        <div
+                            style="background:#f9f9f9; padding:1rem; border-left:4px solid var(--accent); font-style:italic;">
+                            "We reveal layers. Start with the insight, then let the user drill down to the raw data."
+                        </div>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom:0.5rem; color:#555;">Marker: Trust Building</h4>
+                        <div
+                            style="background:#f9f9f9; padding:1rem; border-left:4px solid var(--accent); font-style:italic;">
+                            "Radical Transparency. We explicitly state confidence intervals on all AI predictions."
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p style="margin-top: 2rem; font-size: 1.2rem; text-align: center;">Oltiva's non-negotiable governance
+                foundation.</p>
+        </div>
+
+        <!-- Slide 10: 02 Adaptive Patterns -->
+        <div class="slide" data-chapter="System Details">
+            <h2>02 Adaptive Patterns</h2>
+            <p>Example: <span class="highlight">Oltiva "Smart Alert" Pattern</span></p>
+            <div style="display: flex; gap: 2rem; margin-top: 2rem; width: 100%;">
+                <div class="card" style="flex:1; border-color:var(--accent);">
+                    <h3 style="color:var(--accent); font-size:1rem;">PATTERN REQUIREMENTS</h3>
+                    <ul style="font-size: 0.9rem; margin-top:1rem; list-style:none;">
+                        <li style="margin-bottom:0.5rem;">✅ <strong>Signal:</strong> What changed?</li>
+                        <li style="margin-bottom:0.5rem;">✅ <strong>Impact:</strong> Why it matters?</li>
+                        <li style="margin-bottom:0.5rem;">✅ <strong>Action:</strong> Drill down link.</li>
+                    </ul>
+                </div>
+                <div class="card" style="flex:1.5; background:#f4f4f4;">
+                    <h3 style="color:#555; font-size:1rem;">LIVE APPLICATION (Mobile)</h3>
+                    <div
+                        style="background:#fff; padding:1rem; border-radius:8px; margin-top:1rem; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+                        <strong style="color:var(--accent);">Spending Anomaly Detected</strong>
+                        <p style="font-size:0.9rem; margin:0.5rem 0;">Q3 Marketing spend is <strong>15% over
+                                forecast</strong>.</p>
+                        <a href="#" style="color:var(--accent); font-size:0.9rem; text-decoration:none;">View Budget
+                            Analysis →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: 03 Decision Frameworks -->
+        <div class="slide" data-chapter="System Details">
+            <h2>03 Decision Frameworks</h2>
+            <div style="display:flex; gap:2rem; align-items:center;">
+                <div style="flex:1;">
+                    <h3 style="margin-bottom:1rem;">Scenario: Data Delay</h3>
+                    <p>Oltiva's data pipeline is 2 hours behind. Users are viewing dashboards.</p>
+                    <p style="margin-top:1rem; color:var(--text-muted);"><strong>Decision:</strong> Do we interrupt
+                        them?</p>
+                </div>
+                <div class="card" style="flex:1.5; border-left:4px solid var(--accent);">
+                    <h4 style="color:var(--accent); margin-bottom:1rem;">Framework: Urgent vs. Patient</h4>
+                    <table style="width:100%; font-size:0.9rem;">
+                        <tr style="border-bottom:1px solid #eee;">
+                            <td style="padding:0.5rem;">Is data loss possible?</td>
+                            <td><strong>No</strong></td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #eee;">
+                            <td style="padding:0.5rem;">Is accuracy affected?</td>
+                            <td><strong>Yes</strong></td>
+                        </tr>
+                        <tr>
+                            <td style="padding:0.5rem;"><strong>Decision</strong></td>
+                            <td><strong style="color:var(--text-main);">Passive Indicator</strong></td>
+                        </tr>
+                    </table>
+                    <div
+                        style="margin-top:1rem; background:#fff3e0; padding:0.5rem; font-size:0.8rem; border-radius:4px;">
+                        <em>"Data currency: 2h ago"</em> (No popup)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: 04 Content Source Types -->
+        <div class="slide" data-chapter="System Details">
+            <h2>04 Source Types</h2>
+            <p>Oltiva Governance Matrix</p>
+            <div class="grid-layout" style="grid-template-columns: 1fr 1fr; margin-top: 2rem;">
+                <div class="card" style="border-left: 4px solid var(--accent);">
+                    <h3>Core (Brand)</h3>
+                    <p style="font-size:0.9rem; margin-top:0.5rem;">"Unlock Data Intelligence"</p>
+                    <small style="margin-top:0.5rem; color:#999;">Owned by Product Marketing</small>
+                </div>
+                <div class="card">
+                    <h3>Reference (Facts)</h3>
+                    <p style="font-size:0.9rem; margin-top:0.5rem;">API Rate Limits / SLAs</p>
+                    <small style="margin-top:0.5rem; color:#999;">Owned by Engineering</small>
+                </div>
+                <div class="card">
+                    <h3>Operational (Templates)</h3>
+                    <p style="font-size:0.9rem; margin-top:0.5rem;">Export Ready Notifications</p>
+                    <small style="margin-top:0.5rem; color:#999;">Owned by Product Design</small>
+                </div>
+                <div class="card" style="background: #f9f9f9;">
+                    <h3>Conversational (AI)</h3>
+                    <p style="font-size:0.9rem; margin-top:0.5rem;">"Analyze this trend..."</p>
+                    <small style="margin-top:0.5rem; color:#999;">Governed by Guardrails</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: 05 Metrics Canvas -->
+        <div class="slide" data-chapter="System Details">
+            <h2>05 Metrics Canvas</h2>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2rem; width:100%; margin-top:2rem;">
+                <div class="card">
+                    <h3 style="color:#555;">Brand Coherence</h3>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:1rem;">
+                        <span style="font-size:0.9rem;">Voice Consistency Score</span>
+                        <strong style="font-size:2rem; color:var(--accent);">4.2</strong>
+                    </div>
+                    <small style="color:#999;">Target: 4.0 (Survey)</small>
+                </div>
+                <div class="card">
+                    <h3 style="color:#555;">Functional Coherence</h3>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:1rem;">
+                        <span style="font-size:0.9rem;">Cross-Channel Task Completion</span>
+                        <strong style="font-size:2rem; color:var(--accent);">94%</strong>
+                    </div>
+                    <small style="color:#999;">Mobile to Desktop Handoff</small>
+                </div>
+            </div>
+            <p style="margin-top: 2rem; font-size: 1.1rem; text-align: center;">Oltiva tracking shows strong handoff but
+                improving voice consistency.</p>
+        </div>
+
+        <!-- Slide 14: 06 Variation Rationale Log -->
+        <div class="slide" data-chapter="System Details">
+            <h2>06 Rationale Log</h2>
+            <div class="card"
+                style="margin-top: 1rem; width: 80%; text-align: left; border-left: 4px solid var(--accent);">
+                <div style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+                    <h3 style="margin:0;">Oltiva Log Entry #042</h3>
+                    <small style="background:#eee; padding:4px 8px; border-radius:4px;">Status: Approved</small>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2rem; margin-bottom:1rem;">
+                    <div>
+                        <strong style="font-size:0.8rem; color:#999;">SOURCE (Desktop)</strong>
+                        <p style="font-size:0.9rem; margin-top:0.2rem;">"Export to CSV (Include Pivot Logic)"</p>
+                    </div>
+                    <div>
+                        <strong style="font-size:0.8rem; color:#999;">VARIATION (Mobile)</strong>
+                        <p style="font-size:0.9rem; margin-top:0.2rem; color:var(--accent);">"Quick Export"</p>
+                    </div>
+                </div>
+
+                <div style="background:#f9f9f9; padding:1rem; border-radius:4px;">
+                    <strong style="font-size:0.9rem;">Rationale: Complexity Handling</strong>
+                    <p style="font-size:0.9rem; margin-top:0.2rem;">Mobile users primarily export for quick sharing, not
+                        deep analysis. Pivot logic option removed to reduce cognitive load on small screens.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: 07 Principle Cards -->
+        <div class="slide" data-chapter="System Details">
+            <h2>07 Principle Cards</h2>
+            <div style="display: flex; gap: 2rem; margin-top: 3rem; align-items:center;">
+                <div class="card" style="flex:1; transform: rotate(-3deg); border-top: 4px solid var(--accent);">
+                    <small style="color:#999;">OLTIVA PRINCIPLE #1</small>
+                    <h3>Respect Data Gravity</h3>
+                    <p style="font-size:0.9rem; margin-top:1rem;">Don't move the user; move the insight.</p>
+                </div>
+                <div class="card" style="flex:1; transform: rotate(2deg);">
+                    <small style="color:#999;">OLTIVA PRINCIPLE #2</small>
+                    <h3>Explain the 'Why'</h3>
+                    <p style="font-size:0.9rem; margin-top:1rem;">Never show a metric without context.</p>
+                </div>
+                <div class="card" style="flex:1; transform: rotate(-2deg);">
+                    <small style="color:#999;">OLTIVA PRINCIPLE #3</small>
+                    <h3>Fail Gracefully</h3>
+                    <p style="font-size:0.9rem; margin-top:1rem;">Errors should offer a path forward.</p>
+                </div>
+            </div>
+        </div>
+        <!-- Slide 9: Implementation Tips -->
+        <div class="slide" data-chapter="Implementation">
+            <h2>Start Small</h2>
+            <p>Don't try to boil the ocean.</p>
+            <div style="margin-top: 3rem;">
+                <h3 style="color: var(--text-muted); margin-bottom: 1rem;">Good First Candidates:</h3>
+                <ul style="list-style: none; font-size: 1.5rem;">
+                    <li style="margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="12" fill="url(#paint0_linear)" />
+                            <path d="M7 12.5L10.5 16L17 9" stroke="white" stroke-width="2.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <defs>
+                                <linearGradient id="paint0_linear" x1="2" y1="2" x2="22" y2="22"
+                                    gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#FF5800" />
+                                    <stop offset="1" stop-color="#FF9E00" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        Feature Announcements
+                    </li>
+                    <li style="margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="12" fill="url(#paint0_linear)" />
+                            <path d="M7 12.5L10.5 16L17 9" stroke="white" stroke-width="2.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                        Help Content
+                    </li>
+                    <li style="margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="12" fill="url(#paint0_linear)" />
+                            <path d="M7 12.5L10.5 16L17 9" stroke="white" stroke-width="2.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                        Error Messages
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Appendix Section -->
+
+        <!-- Slide 10: Principle 1 & 2 -->
+        <div class="slide" data-chapter="Appendix: Principles">
+            <h2>Principle Cards (1-2)</h2>
+            <div style="display: flex; gap: 2rem; width: 100%; margin-top: 2rem;">
+                <div class="card" style="flex:1">
+                    <h3>1. Respect User Attention</h3>
+                    <p style="font-size: 1.1rem; margin-top: 1rem;">User attention is borrowed, not owned.</p>
+                    <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
+                    <ul style="font-size: 1rem; color: #555; margin-left:1.2rem;">
+                        <li><strong>Ambient:</strong> Minimal & scannable.</li>
+                        <li><strong>Interruption:</strong> Brief & actionable.</li>
+                    </ul>
+                </div>
+                <div class="card" style="flex:1">
+                    <h3>2. Lead with Need</h3>
+                    <p style="font-size: 1.1rem; margin-top: 1rem;">Context comes after the answer.</p>
+                    <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
+                    <ul style="font-size: 1rem; color: #555; margin-left:1.2rem;">
+                        <li><strong>Error:</strong> Fix first, explain second.</li>
+                        <li><strong>Search:</strong> Answer first, source second.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Principle 3 & 4 -->
+        <div class="slide" data-chapter="Appendix: Principles">
+            <h2>Principle Cards (3-4)</h2>
+            <div style="display: flex; gap: 2rem; width: 100%; margin-top: 2rem;">
+                <div class="card" style="flex:1">
+                    <h3>3. Match Tone to Stakes</h3>
+                    <p style="font-size: 1.1rem; margin-top: 1rem;">Tone calibrates to risk.</p>
+                    <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
+                    <div style="font-size: 1rem; color: #555;">
+                        <span style="display:flex; align-items: center; gap: 8px; margin-bottom:8px;">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="8" cy="8" r="8" fill="url(#paint_crit)" />
+                                <defs>
+                                    <linearGradient id="paint_crit" x1="0" y1="0" x2="16" y2="16"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#D90000" />
+                                        <stop offset="1" stop-color="#FF4D4D" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <strong>Critical:</strong> Direct, calm, no jokes.
+                        </span>
+                        <span style="display:flex; align-items: center; gap: 8px; margin-bottom:8px;">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="8" cy="8" r="8" fill="url(#paint_med)" />
+                                <defs>
+                                    <linearGradient id="paint_med" x1="0" y1="0" x2="16" y2="16"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#FFB800" />
+                                        <stop offset="1" stop-color="#FFDB4D" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <strong>Medium:</strong> Helpful & efficient.
+                        </span>
+                        <span style="display:flex; align-items: center; gap: 8px;">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="8" cy="8" r="8" fill="url(#paint_low)" />
+                                <defs>
+                                    <linearGradient id="paint_low" x1="0" y1="0" x2="16" y2="16"
+                                        gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#00A651" />
+                                        <stop offset="1" stop-color="#33CC7F" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <strong>Low:</strong> Warm & expressive.
+                        </span>
+                    </div>
+                </div>
+                <div class="card" style="flex:1">
+                    <h3>4. Provide Escape Hatches</h3>
+                    <p style="font-size: 1.1rem; margin-top: 1rem;">Never trap users.</p>
+                    <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #eee;">
+                    <ul style="font-size: 1rem; color: #555; margin-left:1.2rem;">
+                        <li>"Skip for now"</li>
+                        <li>"I'll do this later"</li>
+                        <li>Clear "X" or Close buttons</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Principle 5, 6, 7 -->
+        <div class="slide" data-chapter="Appendix: Principles">
+            <h2>Principle Cards (5-7)</h2>
+            <div class="grid-layout" style="margin-top: 2rem; gap: 1rem;">
+                <div class="card">
+                    <h3 style="font-size: 1.1rem;">5. Acknowledge First</h3>
+                    <p style="font-size: 0.95rem; margin-top: 0.5rem;">"We need to ask X because..."</p>
+                    <small style="margin-top: 0.5rem;">Explain the 'Why' before the 'What'.</small>
+                </div>
+                <div class="card">
+                    <h3 style="font-size: 1.1rem;">6. Be Honest</h3>
+                    <p style="font-size: 0.95rem; margin-top: 0.5rem;">Admit limitations to build trust.</p>
+                    <small style="margin-top: 0.5rem;">"This is an estimate, not a guarantee."</small>
+                </div>
+                <div class="card">
+                    <h3 style="font-size: 1.1rem;">7. The Next Moment</h3>
+                    <p style="font-size: 0.95rem; margin-top: 0.5rem;">Write for what happens after.</p>
+                    <small style="margin-top: 0.5rem;">Anticipate the user's next step.</small>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="key-hint">Use ⬅ / ➡ keys to navigate</div>
+    </main>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const chapterList = document.getElementById('chapters-list');
+        const counter = document.getElementById('slide-counter');
+        let currentSlide = 0;
+
+        // Extract unique chapters
+        const chapters = [...new Set(Array.from(slides).map(s => s.dataset.chapter))];
+
+        // Build Sidebar
+        chapters.forEach((chapter, index) => {
+            const li = document.createElement('li');
+            li.classList.add('chapter-item');
+            li.textContent = chapter;
+            li.onclick = () => jumpToChapter(chapter);
+            chapterList.appendChild(li);
+        });
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    // Update active chapter in sidebar
+                    const chapter = slide.dataset.chapter;
+                    document.querySelectorAll('.chapter-item').forEach(item => {
+                        item.classList.toggle('active', item.textContent === chapter);
+                    });
+                } else if (index < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+            counter.textContent = `${currentSlide + 1}/${slides.length}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function jumpToChapter(chapterName) {
+            const index = Array.from(slides).findIndex(s => s.dataset.chapter === chapterName);
+            if (index !== -1) {
+                currentSlide = index;
+                updateSlide();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Initialize
+        updateSlide();
+    </script>
+</body>
+
+</html>

@@ -265,7 +265,27 @@ _____________________________________________________________________________
 
 ---
 
-## Part 8: Marker Application Guide
+## Part 8: Audience-Aware Expression
+
+Your markers define *what stays constant*. But how each marker is *expressed* depends on who's reading. The same underlying commitment to user agency, for example, requires different cohesive signals for different audiences. (Campbell's insight: you design cohesion; readers construct coherence. The same marker must be expressed differently so that different readers construct the same meaning.)
+
+### Key Question
+
+For each marker, consider: **How does the expression shift based on reader expertise and expectations, while the underlying marker stays constant?**
+
+| Marker | Expert Reader Expression | Novice Reader Expression |
+|--------|------------------------|-------------------------|
+| User Agency | Options presented without explanation; trust them to choose | Options presented with guidance; help them understand tradeoffs |
+| Complexity | Technical precision, assume conceptual fluency | Progressive disclosure, define terms, layer depth |
+| Trust | Show data, cite sources, be precise | Show process, be transparent about uncertainty |
+| Balance | State tradeoffs directly | Explain value exchange explicitly |
+| Attention | Dense, efficient, respect their expertise | Structured, scannable, don't assume they know what to prioritize |
+
+**The test:** If you hand the same content to an expert and a novice, do they both construct the same *relationship* with your brand—even if the words differ?
+
+---
+
+## Part 9: Marker Application Guide
 
 For each marker, provide guidance on how it applies across contexts:
 
