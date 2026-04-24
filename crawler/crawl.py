@@ -45,6 +45,33 @@ SKIP_EXTENSIONS = {
     ".zip", ".tar", ".gz", ".docx", ".xlsx", ".pptx", ".mp4", ".mp3",
 }
 
+# Microsoft's SSO detects Playwright's bundled Chromium ("Chrome for Testing")
+# and refuses to load the sign-in form. These options launch the real installed
+# Chrome and scrub the most obvious automation markers.
+STEALTH_ARGS = [
+    "--disable-blink-features=AutomationControlled",
+    "--disable-features=IsolateOrigins,site-per-process",
+]
+STEALTH_IGNORE_DEFAULT_ARGS = ["--enable-automation"]
+STEALTH_INIT_SCRIPT = """
+Object.defineProperty(navigator, 'webdriver', {get: () => undefined});
+"""
+
+
+def launch_context(p, *, headless: bool, channel: str | None):
+    kwargs = dict(
+        user_data_dir=str(USER_DATA_DIR),
+        headless=headless,
+        viewport={"width": 1280, "height": 900},
+        args=STEALTH_ARGS,
+        ignore_default_args=STEALTH_IGNORE_DEFAULT_ARGS,
+    )
+    if channel:
+        kwargs["channel"] = channel
+    ctx = p.chromium.launch_persistent_context(**kwargs)
+    ctx.add_init_script(STEALTH_INIT_SCRIPT)
+    return ctx
+
 
 def normalize(url: str) -> str:
     url, _ = urldefrag(url)
@@ -77,14 +104,10 @@ def extract_main_html(page) -> str:
     return page.content()
 
 
-def run_login(start_url: str) -> None:
+def run_login(start_url: str, channel: str | None) -> None:
     USER_DATA_DIR.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
-        ctx = p.chromium.launch_persistent_context(
-            str(USER_DATA_DIR),
-            headless=False,
-            viewport={"width": 1280, "height": 900},
-        )
+        ctx = launch_context(p, headless=False, channel=channel)
         page = ctx.new_page()
         page.goto(start_url)
         print()
@@ -104,6 +127,7 @@ def run_crawl(
     delay: float,
     max_pages: int,
     headless: bool,
+    channel: str | None,
 ) -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     html_dir = OUTPUT_DIR / "html"
@@ -129,11 +153,7 @@ def run_crawl(
     seen_in_queue: set[str] = set(queue)
 
     with sync_playwright() as p:
-        ctx = p.chromium.launch_persistent_context(
-            str(USER_DATA_DIR),
-            headless=headless,
-            viewport={"width": 1280, "height": 900},
-        )
+        ctx = launch_context(p, headless=headless, channel=channel)
         page = ctx.new_page()
 
         saved = 0
@@ -226,10 +246,19 @@ def main() -> None:
     ap.add_argument("--delay", type=float, default=1.0, help="seconds to wait between requests")
     ap.add_argument("--max-pages", type=int, default=2000, help="stop after this many new pages")
     ap.add_argument("--headless", action="store_true", help="run browser headless during crawl (after login)")
+    ap.add_argument(
+        "--channel",
+        default="chrome",
+        help=(
+            "browser channel: 'chrome' (real Chrome, default — needed for MS SSO), "
+            "'msedge', or '' to use Playwright's bundled Chromium"
+        ),
+    )
     args = ap.parse_args()
+    channel = args.channel or None
 
     if args.login:
-        run_login(args.start)
+        run_login(args.start, channel=channel)
         return
 
     if not USER_DATA_DIR.exists():
@@ -242,6 +271,7 @@ def main() -> None:
         delay=args.delay,
         max_pages=args.max_pages,
         headless=args.headless,
+        channel=channel,
     )
 
 

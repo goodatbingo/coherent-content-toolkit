@@ -11,11 +11,18 @@ real browser window, the session sticks to disk, and subsequent runs reuse it.
 
 ```bash
 cd crawler
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python -m playwright install chromium
 ```
+
+The crawler launches your **real installed Chrome** by default (Microsoft SSO
+blocks Playwright's bundled "Chrome for Testing"), so you need Google Chrome
+installed on the machine. If you don't have it:
+
+- macOS: <https://www.google.com/chrome/> or `brew install --cask google-chrome`
+- or pass `--channel msedge` to use Microsoft Edge instead
+- or pass `--channel ''` to fall back to Playwright's bundled Chromium (may be blocked by SSO)
 
 ## 1. One-time login
 
@@ -43,6 +50,7 @@ Useful flags:
 | `--delay SECONDS` | `1.0` | wait between page loads (be polite) |
 | `--max-pages N` | `2000` | stop after N new pages |
 | `--headless` | off | run without a visible browser |
+| `--channel NAME` | `chrome` | browser to launch (`chrome`, `msedge`, or `''` for bundled Chromium) |
 
 The crawler is resumable — `output/visited.json` and `output/sitemap.json` are
 updated after each page, so re-running skips what's already been fetched.
