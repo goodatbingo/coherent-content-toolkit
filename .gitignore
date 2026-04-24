@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Crawler artifacts (contain SSO cookies and fetched content)
+crawler/.browser-profile/
+crawler/output/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
